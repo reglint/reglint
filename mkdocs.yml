@@ -1,5 +1,6 @@
 site_name: RegLint
 site_url: https://reglint.iyaki.ar
+site_description: "RegLint is a static code analysis linter for GitHub Actions with rules in plain YAML: PR annotations, SARIF for code scanning, and JSON from a single static Go binary."
 repo_url: https://github.com/reglint/reglint
 repo_name: reglint/reglint
 strict: true
@@ -34,5 +35,6 @@ nav:
   - Output Formats: output-formats.md
   - Git-Scoped Scans: git-scans.md
   - Baseline Workflow: baseline.md
+  - Comparisons: comparisons.md
   - CI Recipes: ci.md
   - FAQ: faq.md

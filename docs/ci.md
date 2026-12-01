@@ -6,6 +6,8 @@ description: GitHub Actions recipes for RegLint — SARIF upload to code scannin
 
 ## SARIF recipe (GitHub Actions)
 
+Uploading SARIF puts RegLint findings in the repository's **Code scanning alerts**, the same view CodeQL results use, with triage and dismissal built in. The upload needs the `security-events: write` permission and, on private and internal repositories, a GitHub Code Security license; public repositories can upload without one ([GitHub Docs](https://docs.github.com/en/code-security/how-tos/find-and-fix-code-vulnerabilities/integrate-with-existing-tools/upload-sarif-file), checked December 2026).
+
 Example workflow that runs RegLint on pull requests and uploads SARIF results:
 
 ```yaml
@@ -101,6 +103,8 @@ Notes:
 - With `--fail-on`, findings at that threshold fail the job with exit code `2` while annotations still render.
 
 ## Using the reglint-action
+
+This is the shortest way to lint with RegLint in GitHub Actions: one step, no build, no token.
 
 Both recipes can replace the build step with the [`reglint/reglint-action`](https://github.com/reglint/reglint-action) — it installs the checksum-verified binary and fails the step on the `fail-on` threshold:
 

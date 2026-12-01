@@ -6,7 +6,7 @@
 [![e2e-full](https://github.com/reglint/reglint/actions/workflows/e2e-full.yml/badge.svg)](https://github.com/reglint/reglint/actions/workflows/e2e-full.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**Your own linter, defined in YAML regex.** RegLint is a regex-based static analysis tool for source repositories: scan any codebase with rules you write and report findings as console output, JSON, SARIF, or native GitHub Actions PR annotations.
+**Your own linter, defined in YAML regex.** RegLint is a static code analysis linter for GitHub Actions: write rules in YAML regex, scan any codebase with a single static binary, and report findings as console output, JSON, SARIF for GitHub code scanning, or native GitHub Actions PR annotations.
 
 - **Plain YAML rules** — a message, an RE2 regex, a severity: that's a rule.
 - **CI-native** — `github` output format emits PR annotations; SARIF uploads to GitHub code scanning.
@@ -335,6 +335,8 @@ make quality
 
 Web documentation: <https://reglint.iyaki.ar>
 
+Comparisons with Super-Linter, CodeQL, golangci-lint, tfsec, and Semgrep, plus where RegLint fits in a security scanning pipeline: <https://reglint.iyaki.ar/comparisons/>
+
 Technical specifications and design docs live in [`specs/`](specs/README.md): core architecture, data model, configuration, regex rules, ignore files, git integration, CLI contracts, formatter output contracts, and the release process.
 
 ## CI Recipe (GitHub Actions)
@@ -455,6 +457,22 @@ A regex-based linter for source repositories. You define rules in a YAML file (`
 ### How is RegLint different from Semgrep?
 
 Semgrep matches code with per-language AST patterns; RegLint matches text with RE2 regexes. That makes RegLint language-agnostic — the same rule scans Go, TypeScript, Terraform, and plain config files — at the cost of AST precision. Many teams run both: Semgrep for language-deep rules, RegLint for cross-cutting conventions.
+
+### How is RegLint different from Super-Linter?
+
+Super-Linter bundles many existing linters, each with its own configuration; RegLint runs only the rules you write, in one YAML schema for every file type. Use both when you want standard checks plus house rules. See [Comparisons](https://reglint.iyaki.ar/comparisons/).
+
+### Does RegLint replace golangci-lint, tfsec, or CodeQL?
+
+No. golangci-lint runs Go linters, tfsec (now part of Trivy) checks Terraform, and CodeQL is GitHub's semantic security engine. RegLint has no built-in language knowledge; it enforces the regex rules you define, in those files and every other. Keep the specialized tool and add RegLint beside it.
+
+### Is RegLint a SAST scanner?
+
+Partly. RegLint is static analysis and catches what a regex can see: hardcoded secrets, banned APIs, insecure defaults. It does not track data flow, so pair it with a SAST tool such as CodeQL rather than replacing one.
+
+### Is RegLint free, and does GitHub code scanning cost anything?
+
+RegLint is MIT-licensed with no paid tier. GitHub requires a GitHub Code Security license only for code scanning on private and internal repositories; public repositories can upload SARIF without one ([GitHub Docs](https://docs.github.com/en/code-security/how-tos/find-and-fix-code-vulnerabilities/integrate-with-existing-tools/upload-sarif-file), checked December 2026). Every run uses GitHub Actions minutes like any other job.
 
 ### Can RegLint find hardcoded secrets?
 

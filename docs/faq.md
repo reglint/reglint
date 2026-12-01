@@ -1,5 +1,5 @@
 ---
-description: RegLint FAQ and troubleshooting — config errors, exit codes, secrets detection, SARIF support, ignoring vendored files, and adopting on legacy codebases.
+description: RegLint FAQ — differences from Super-Linter, CodeQL, golangci-lint, and tfsec; whether RegLint is a SAST scanner; cost and code scanning licensing; secrets, SARIF, ignore files, legacy adoption.
 ---
 
 # FAQ
@@ -24,6 +24,22 @@ A regex-based linter for source repositories. You define rules in a YAML file (`
 ## How is RegLint different from Semgrep?
 
 Semgrep matches code with per-language AST patterns; RegLint matches text with RE2 regexes. That makes RegLint language-agnostic — the same rule scans Go, TypeScript, Terraform, and plain config files — at the cost of AST precision. Many teams run both: Semgrep for language-deep rules, RegLint for cross-cutting conventions.
+
+## How is RegLint different from Super-Linter?
+
+Super-Linter bundles many existing linters, each with its own configuration, and runs them as one GitHub Action. RegLint runs only the rules you write, in one YAML schema that applies to every file type. Use both when you want standard checks plus house rules no linter ships. See [Comparisons](comparisons.md#reglint-vs-super-linter).
+
+## Does RegLint replace golangci-lint, tfsec, or CodeQL?
+
+No. golangci-lint runs Go linters, tfsec (now part of Trivy) checks Terraform against a built-in ruleset, and CodeQL is GitHub's semantic security engine. RegLint has no built-in language knowledge; it enforces the regex rules you define, in those files and every other. Keep the specialized tool and add RegLint beside it. See [Comparisons](comparisons.md).
+
+## Is RegLint a SAST scanner?
+
+Partly. RegLint is static analysis and catches what a regex can see: hardcoded secrets, banned APIs, insecure defaults. It does not track data flow, so pair it with a SAST tool such as CodeQL rather than replacing one. See [Is RegLint a SAST tool?](comparisons.md#is-reglint-a-sast-tool).
+
+## Is RegLint free, and does GitHub code scanning cost anything?
+
+RegLint is MIT-licensed with no paid tier. GitHub requires a GitHub Code Security license only for code scanning on private and internal repositories; public repositories can upload SARIF without one ([GitHub Docs](https://docs.github.com/en/code-security/how-tos/find-and-fix-code-vulnerabilities/integrate-with-existing-tools/upload-sarif-file), checked December 2026). Every run uses GitHub Actions minutes like any other job.
 
 ## Can RegLint find hardcoded secrets?
 
@@ -55,6 +71,26 @@ Generate a baseline once with `--write-baseline`, commit it, and run with `--bas
       "@type": "Question",
       "name": "How is RegLint different from Semgrep?",
       "acceptedAnswer": { "@type": "Answer", "text": "Semgrep matches code with per-language AST patterns; RegLint matches text with RE2 regexes. That makes RegLint language-agnostic — the same rule scans Go, TypeScript, Terraform, and plain config files — at the cost of AST precision. Many teams run both: Semgrep for language-deep rules, RegLint for cross-cutting conventions." }
+    },
+    {
+      "@type": "Question",
+      "name": "How is RegLint different from Super-Linter?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Super-Linter bundles many existing linters, each with its own configuration, and runs them as one GitHub Action. RegLint runs only the rules you write, in one YAML schema that applies to every file type. Use both when you want standard checks plus house rules no linter ships." }
+    },
+    {
+      "@type": "Question",
+      "name": "Does RegLint replace golangci-lint, tfsec, or CodeQL?",
+      "acceptedAnswer": { "@type": "Answer", "text": "No. golangci-lint runs Go linters, tfsec (now part of Trivy) checks Terraform against a built-in ruleset, and CodeQL is GitHub's semantic security engine. RegLint has no built-in language knowledge; it enforces the regex rules you define, in those files and every other. Keep the specialized tool and add RegLint beside it." }
+    },
+    {
+      "@type": "Question",
+      "name": "Is RegLint a SAST scanner?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Partly. RegLint is static analysis and catches what a regex can see: hardcoded secrets, banned APIs, insecure defaults. It does not track data flow, so pair it with a SAST tool such as CodeQL rather than replacing one." }
+    },
+    {
+      "@type": "Question",
+      "name": "Is RegLint free, and does GitHub code scanning cost anything?",
+      "acceptedAnswer": { "@type": "Answer", "text": "RegLint is MIT-licensed with no paid tier. GitHub requires a GitHub Code Security license only for code scanning on private and internal repositories; public repositories can upload SARIF without one (GitHub Docs, checked December 2026). Every run uses GitHub Actions minutes like any other job." }
     },
     {
       "@type": "Question",

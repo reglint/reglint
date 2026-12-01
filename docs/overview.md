@@ -4,7 +4,7 @@ description: RegLint is a regex-based static analysis tool — plain YAML rules,
 
 # Overview
 
-**Your own linter, defined in YAML regex.** RegLint is a regex-based static analysis tool for source repositories: scan any codebase with rules you write and report findings as console output, JSON, SARIF, or native GitHub Actions PR annotations.
+**Your own linter, defined in YAML regex.** RegLint is a static code analysis linter for GitHub Actions: write rules in YAML regex, scan any codebase with a single static binary, and report findings as console output, JSON, SARIF for GitHub code scanning, or native GitHub Actions PR annotations.
 
 - **Plain YAML rules** — a message, an RE2 regex, a severity: that's a rule.
 - **CI-native** — `github` output format emits PR annotations; SARIF uploads to GitHub code scanning.
@@ -26,5 +26,7 @@ RegLint sits between one-off `grep` invocations and heavyweight language-aware a
 | Deployment | Your scripts | Single binary | Binary or server | Single static binary |
 
 When to pick something else: you need AST-accurate matches inside one language (semgrep), or a curated provider-specific secrets database (gitleaks). When you need your own rules everywhere, RegLint gets out of the way.
+
+Side-by-side comparisons with Super-Linter, CodeQL, golangci-lint, tfsec, and Semgrep, plus where RegLint fits in a security scanning pipeline, live in [Comparisons](comparisons.md).
 
 RegLint validates its own codebase in CI with the same rule schema — the repository policy lives in [`reglint-rules.yaml`](https://github.com/reglint/reglint/blob/main/reglint-rules.yaml) and runs as the `reglint` job in [quality](https://github.com/reglint/reglint/blob/main/.github/workflows/quality.yml).

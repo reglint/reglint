@@ -1,8 +1,8 @@
 # RegLint
 
-> RegLint is a regex-based static analysis tool for source repositories: write linter rules as plain YAML (message, RE2 regex, severity), scan any codebase with a single static Go binary, and report findings as console output, JSON, SARIF, or native GitHub Actions PR annotations.
+> RegLint is a static code analysis linter for GitHub Actions: write linter rules as plain YAML (message, RE2 regex, severity), scan any codebase with a single static Go binary, and report findings as PR annotations, JSON, SARIF for GitHub code scanning, or GitHub Actions workflow commands.
 
-RegLint is free, open source (MIT), and language-agnostic: the same rule scans Go, TypeScript, Terraform, and plain config files. Install via Homebrew (`brew install reglint/tap/reglint`), a checksum-verified one-line curl script, `go install github.com/reglint/reglint/cmd/reglint@latest`, or prebuilt binaries. Source code: https://github.com/reglint/reglint
+RegLint is free, open source (MIT), and language-agnostic: the same rule scans Go, TypeScript, Terraform, and plain config files. It is not a taint-analysis SAST tool; it enforces the regex rules you define and uploads SARIF to GitHub code scanning next to CodeQL results. Install via Homebrew (`brew install reglint/tap/reglint`), a checksum-verified one-line curl script, `go install github.com/reglint/reglint/cmd/reglint@latest`, or prebuilt binaries. Source code: https://github.com/reglint/reglint
 
 ## Docs
 
@@ -17,3 +17,6 @@ RegLint is free, open source (MIT), and language-agnostic: the same rule scans G
 - [Baseline Workflow](https://reglint.iyaki.ar/baseline/): suppress known findings, adopt RegLint on legacy codebases
 - [CI Recipes](https://reglint.iyaki.ar/ci/): SARIF upload to code scanning, PR annotations, reglint-action workflows
 - [FAQ](https://reglint.iyaki.ar/faq/): secrets detection, SARIF support, ignoring vendored files, legacy adoption
+- [Comparisons](https://reglint.iyaki.ar/comparisons/): RegLint vs Super-Linter, CodeQL and GitHub code scanning, golangci-lint, tfsec (Trivy), Semgrep; whether RegLint is a SAST tool; which tools to stack
+
+Spanish landing: https://reglint.iyaki.ar/es/

@@ -3,16 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RegLint — Your own linter, defined in YAML regex</title>
-<meta name="description" content="Write your own linter rules in plain YAML. Scan any codebase with a single static binary. Enforce in CI with GitHub annotations, SARIF, and exit-code gates.">
+<title>GitHub Actions Linter with Your Own YAML Rules | RegLint</title>
+<meta name="description" content="Static code analysis linter for GitHub Actions: write rules in plain YAML, get PR annotations and code scanning alerts from one binary. Open source, MIT.">
 <meta name="theme-color" content="#0b0e14">
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234051b5'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' font-weight='bold' text-anchor='middle' fill='%23ffffff'%3E.*%3C/text%3E%3C/svg%3E">
 <link rel="canonical" href="https://reglint.iyaki.ar/">
+<link rel="alternate" hreflang="en" href="https://reglint.iyaki.ar/">
+<link rel="alternate" hreflang="es" href="https://reglint.iyaki.ar/es/">
+<link rel="alternate" hreflang="x-default" href="https://reglint.iyaki.ar/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RegLint">
-<meta property="og:title" content="RegLint — Your own linter, defined in YAML regex">
-<meta property="og:description" content="Write your own linter rules in plain YAML. Scan any codebase with a single static binary. Enforce in CI with GitHub annotations, SARIF, and exit-code gates.">
+<meta property="og:title" content="GitHub Actions Linter with Your Own YAML Rules | RegLint">
+<meta property="og:description" content="Static code analysis linter for GitHub Actions: write rules in plain YAML, get PR annotations and code scanning alerts from one binary. Open source, MIT.">
 <meta property="og:url" content="https://reglint.iyaki.ar/">
 <meta property="og:image" content="https://reglint.iyaki.ar/og.png">
 <meta property="og:image:width" content="1200">
@@ -29,7 +32,7 @@
       "name": "RegLint",
       "url": "https://reglint.iyaki.ar",
       "inLanguage": "en",
-      "description": "Documentation for RegLint, a regex-based static analysis tool with rules in plain YAML and a single static Go binary.",
+      "description": "Documentation for RegLint, a static code analysis linter for GitHub Actions with rules in plain YAML and a single static Go binary.",
       "publisher": { "@id": "https://reglint.iyaki.ar/#organization" }
     },
     {
@@ -64,9 +67,42 @@
         "Composable rule files via ruleFiles config and repeatable --rules flag"
       ],
       "description": "Regex-based static analysis tool: write linter rules as plain YAML, scan any codebase with a single static Go binary, and report findings as console output, JSON, SARIF, or GitHub Actions PR annotations.",
+      "keywords": "github actions linter, static code analysis, code scanning, sarif, sast, linting, custom rules, yaml, regex",
       "license": "https://github.com/reglint/reglint/blob/main/LICENSE",
       "author": { "@id": "https://reglint.iyaki.ar/#organization" },
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://reglint.iyaki.ar/#faq",
+      "inLanguage": "en",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is RegLint?",
+          "acceptedAnswer": { "@type": "Answer", "text": "A static code analysis linter whose rules you write in plain YAML: a message, an RE2 regex, and a severity. A single static Go binary scans any file type and reports findings as console output, JSON, SARIF, or GitHub Actions PR annotations." }
+        },
+        {
+          "@type": "Question",
+          "name": "How is RegLint different from Super-Linter?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Super-Linter runs a bundled collection of existing linters, each with its own configuration, inside a Docker container. RegLint runs only the rules you write, in one YAML file, with one schema for every language. Teams often use both: Super-Linter for standard checks, RegLint for house rules no linter ships." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does RegLint replace golangci-lint or tfsec?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. golangci-lint is a runner for Go-specific linters, and tfsec (now part of Trivy) checks Terraform against a built-in ruleset. RegLint has no built-in knowledge of Go or Terraform; it enforces the regex rules you define, in those files and every other. Keep the language tool, add RegLint beside it." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does RegLint work with GitHub code scanning?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. --format sarif produces a report that github/codeql-action/upload-sarif uploads, so findings appear under Code scanning alerts in the repository's Security tab, next to CodeQL results. Alternatively, --format github writes PR annotations with no upload step." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is RegLint free?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. RegLint is MIT-licensed with no paid tier or hosted service. On GitHub, code scanning needs a GitHub Code Security license only for private and internal repositories." }
+        }
+      ]
     }
   ]
 }
@@ -156,7 +192,7 @@
   }
   .card h2 { font-size: 19px; margin-bottom: 10px; }
   .card p { color: var(--muted); font-size: 15px; }
-  .card p code, .why code {
+  .card p code, .why code, .sec code {
     font: 0.9em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     background: var(--code-bg); border: 1px solid var(--border);
     border-radius: 5px; padding: 1px 5px; color: var(--fg);
@@ -172,6 +208,19 @@
   th { background: var(--surface2); }
   td:first-child { font-weight: 600; }
   .reglint-col { background: var(--surface); color: var(--fg); }
+  .sec { padding: 44px 0 20px; border-top: 1px solid var(--border); }
+  .sec h2 { font-size: 24px; margin-bottom: 12px; }
+  .sec h3 { font-size: 17px; margin: 22px 0 6px; }
+  .sec p, .sec li { color: var(--muted); }
+  .sec p { margin-bottom: 12px; }
+  .sec ul, .sec ol { padding-left: 22px; margin-bottom: 12px; }
+  .sec li { margin-bottom: 6px; }
+  .sec table { min-width: 640px; margin-bottom: 12px; }
+  pre {
+    background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px 16px; margin: 12px 0 16px; overflow-x: auto; text-align: left;
+    font: 13.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--fg);
+  }
 
   .band {
     border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
@@ -207,8 +256,8 @@
       <img src="https://img.shields.io/github/actions/workflow/status/reglint/reglint/quality.yml?label=quality" alt="quality">
       <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license">
     </div>
-    <h1>Your own linter,<br>defined in <em>YAML regex</em>.</h1>
-    <p class="sub">RegLint is a regex-based static analysis tool that ships as a single static Go binary. Write rules anyone can read, scan any language, and enforce them in CI — from one config file.</p>
+    <h1>Your own GitHub Actions linter,<br>defined in <em>YAML regex</em>.</h1>
+    <p class="sub">RegLint is a static code analysis linter for GitHub Actions with rules you write in plain YAML. One static Go binary scans any language, reports findings as PR annotations or code scanning alerts, and fails the build at the severity you choose.</p>
     <div class="cta">
       <a class="btn primary" href="/quickstart/">Get started</a>
     </div>
@@ -254,6 +303,69 @@
     </div>
   </section>
 
+  <section class="sec" id="github-actions">
+    <h2>Run RegLint as a GitHub Actions linter</h2>
+    <p>RegLint runs in GitHub Actions through <a href="https://github.com/reglint/reglint-action">reglint/reglint-action</a>: one step installs the checksum-verified binary, scans the checkout, and fails the job when a finding meets your severity threshold. Findings show up as PR annotations, inline in the diff, with no token or extra permissions.</p>
+    <pre><code>name: reglint
+on: [push]
+jobs:
+  reglint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: reglint/reglint-action@v1.1.0
+        with:
+          fail-on: error</code></pre>
+    <p>To lint only the lines a pull request adds, or to build the binary yourself instead of using the action, see the <a href="/ci/">CI recipes</a>.</p>
+  </section>
+
+  <section class="sec" id="code-scanning">
+    <h2>Send RegLint results to GitHub code scanning</h2>
+    <p>GitHub code scanning is the alert view under a repository's Security tab. It accepts results from GitHub's own engine, CodeQL, and from any third-party tool that emits SARIF. RegLint writes SARIF with <code>--format sarif</code>, so its findings appear as <em>Code scanning alerts</em> next to CodeQL's, with the same triage and dismissal workflow. The upload takes one extra step, <code>github/codeql-action/upload-sarif</code>, and the <code>security-events: write</code> permission. Full workflow in the <a href="/ci/#sarif-recipe-github-actions">SARIF recipe</a>.</p>
+  </section>
+
+  <section class="sec" id="compare">
+    <h2>How RegLint compares to other GitHub code scanning tools and linters</h2>
+    <p>Most linters run a fixed set of code quality checks per language. RegLint runs the rules you write, across every file type in the repository, and reports through the same GitHub surfaces.</p>
+    <div class="tablewrap">
+      <table>
+        <tr><th>Tool</th><th>What it analyzes</th><th>Where rules come from</th><th>Use it for</th></tr>
+        <tr><td>CodeQL (GitHub code scanning)</td><td>Semantic, data-flow analysis of supported languages</td><td>GitHub's security queries</td><td>Security vulnerabilities in application code</td></tr>
+        <tr><td>Super-Linter</td><td>Bundles many existing linters, one per language</td><td>Each bundled linter's configuration</td><td>Standard style and correctness checks in a polyglot repo</td></tr>
+        <tr><td>golangci-lint</td><td>Go only; a runner for many Go linters</td><td>The Go linter ecosystem</td><td>Go idioms and bugs</td></tr>
+        <tr><td>tfsec (now part of Trivy)</td><td>Terraform misconfigurations</td><td>Built-in checks</td><td>Infrastructure-as-code security</td></tr>
+        <tr><td>Semgrep</td><td>Per-language pattern matching</td><td>Community rules and your own</td><td>Language-aware custom rules</td></tr>
+        <tr><td class="reglint-col">RegLint</td><td class="reglint-col">Plain text, any file type, RE2 regex</td><td class="reglint-col">Your own YAML rules</td><td class="reglint-col">House rules that span languages: banned APIs, secrets, headers, TODO policies</td></tr>
+      </table>
+    </div>
+    <p>These tools stack well together. The <a href="/comparisons/">side-by-side comparisons</a> explain when RegLint replaces a tool and when it runs beside it.</p>
+  </section>
+
+  <section class="sec" id="security">
+    <h2>Is RegLint a SAST scanner?</h2>
+    <p>Partly. RegLint is static analysis, so it belongs in the same security scanning pipeline as SAST tools, but it matches patterns instead of tracking data flow. It cannot tell you that user input reaches a SQL query. It can flag a hardcoded token, a call to a banned hash function, an <code>http://</code> URL, or a debug flag left on, because each of those is a pattern you can write as a regex.</p>
+    <p>That makes it a good lightweight security scan for GitHub Actions when the rule is expressible as a regex, and a poor substitute for CodeQL on taint-style vulnerabilities. Run both: CodeQL for the vulnerability classes it knows, RegLint for the policies only your team can define.</p>
+  </section>
+
+  <section class="sec" id="pricing">
+    <h2>How much does RegLint cost, and is GitHub code scanning free?</h2>
+    <p>RegLint is free and MIT-licensed, with no paid tier, hosted service, or account. Every workflow run uses GitHub Actions minutes like any other job. GitHub asks for a GitHub Code Security license only to use code scanning on private and internal repositories; public repositories can upload SARIF and use the alerts without one (<a href="https://docs.github.com/en/code-security/how-tos/find-and-fix-code-vulnerabilities/integrate-with-existing-tools/upload-sarif-file">GitHub Docs</a>, checked December 2026).</p>
+  </section>
+
+  <section class="sec" id="faq">
+    <h2>Frequently asked questions</h2>
+    <h3>What is RegLint?</h3>
+    <p>A static code analysis linter whose rules you write in plain YAML: a message, an RE2 regex, and a severity. A single static Go binary scans any file type and reports findings as console output, JSON, SARIF, or GitHub Actions PR annotations.</p>
+    <h3>How is RegLint different from Super-Linter?</h3>
+    <p>Super-Linter runs a bundled collection of existing linters, each with its own configuration, inside a Docker container. RegLint runs only the rules you write, in one YAML file, with one schema for every language. Teams often use both: Super-Linter for standard checks, RegLint for house rules no linter ships.</p>
+    <h3>Does RegLint replace golangci-lint or tfsec?</h3>
+    <p>No. golangci-lint is a runner for Go-specific linters, and tfsec (now part of Trivy) checks Terraform against a built-in ruleset. RegLint has no built-in knowledge of Go or Terraform; it enforces the regex rules you define, in those files and every other. Keep the language tool, add RegLint beside it.</p>
+    <h3>Does RegLint work with GitHub code scanning?</h3>
+    <p>Yes. <code>--format sarif</code> produces a report that <code>github/codeql-action/upload-sarif</code> uploads, so findings appear under Code scanning alerts in the repository's Security tab, next to CodeQL results. Alternatively, <code>--format github</code> writes PR annotations with no upload step.</p>
+    <h3>Is RegLint free?</h3>
+    <p>Yes. RegLint is MIT-licensed with no paid tier or hosted service. On GitHub, code scanning needs a GitHub Code Security license only for private and internal repositories.</p>
+  </section>
+
   <div class="band">
     <h2>Enforce your first rule in two commands</h2>
     <p><code>reglint init</code> writes a starter config with secret-detection rules. <code>reglint analyze</code> runs it. That's the whole onboarding.</p>
@@ -269,6 +381,9 @@
       <a href="https://github.com/reglint/reglint/releases">Releases</a>
       <a href="https://github.com/reglint/reglint-action">GitHub Action</a>
       <a href="/overview/">Docs</a>
+      <a href="/llms.txt" title="Plain-text index of the docs for AI assistants">llms.txt</a>
+      <a href="/llms-full.txt" title="Full documentation in one Markdown file">llms-full.txt</a>
+      <a href="/es/">Español</a>
     </div>
   </footer>
 

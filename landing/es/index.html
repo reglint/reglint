@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Análisis estático de código para GitHub Actions | RegLint</title>
+<meta name="description" content="Análisis estático de código para GitHub Actions: reglas en YAML simple, anotaciones en el pull request y alertas de code scanning con un solo binario. Libre y MIT.">
+<meta name="theme-color" content="#0b0e14">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234051b5'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' font-weight='bold' text-anchor='middle' fill='%23ffffff'%3E.*%3C/text%3E%3C/svg%3E">
+<link rel="alternate" hreflang="en" href="https://reglint.iyaki.ar/">
+<link rel="alternate" hreflang="es" href="https://reglint.iyaki.ar/es/">
+<link rel="alternate" hreflang="x-default" href="https://reglint.iyaki.ar/">
+<link rel="canonical" href="https://reglint.iyaki.ar/es/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta property="og:site_name" content="RegLint">
+<meta property="og:title" content="Análisis estático de código para GitHub Actions | RegLint">
+<meta property="og:description" content="Análisis estático de código para GitHub Actions: reglas en YAML simple, anotaciones en el pull request y alertas de code scanning con un solo binario. Libre y MIT.">
+<meta property="og:url" content="https://reglint.iyaki.ar/es/">
+<meta property="og:image" content="https://reglint.iyaki.ar/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://reglint.iyaki.ar/og.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://reglint.iyaki.ar/es/#website",
+      "name": "RegLint",
+      "url": "https://reglint.iyaki.ar/es/",
+      "inLanguage": "es",
+      "description": "RegLint, herramienta de análisis estático de código para GitHub Actions con reglas en YAML simple y un único binario estático en Go.",
+      "publisher": { "@id": "https://reglint.iyaki.ar/#organization" }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://reglint.iyaki.ar/#organization",
+      "name": "reglint",
+      "url": "https://github.com/reglint",
+      "logo": "https://reglint.iyaki.ar/logo.png",
+      "sameAs": [
+        "https://github.com/reglint/reglint",
+        "https://github.com/reglint/reglint-action",
+        "https://github.com/reglint/homebrew-tap"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://reglint.iyaki.ar/es/#faq",
+      "inLanguage": "es",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "¿Qué es RegLint?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Un linter de análisis estático de código cuyas reglas se escriben en YAML simple: un mensaje, una expresión regular RE2 y una severidad. Un único binario estático en Go escanea cualquier tipo de archivo y reporta los hallazgos como salida de consola, JSON, SARIF o anotaciones de GitHub Actions en el pull request." }
+        },
+        {
+          "@type": "Question",
+          "name": "¿En qué se diferencia RegLint de Super-Linter?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Super-Linter ejecuta una colección empaquetada de linters existentes, cada uno con su propia configuración, dentro de un contenedor Docker. RegLint ejecuta solo las reglas que escribes, en un solo archivo YAML, con un único esquema para todos los lenguajes. Muchos equipos usan ambos: Super-Linter para los controles estándar, RegLint para reglas internas que ningún linter trae." }
+        },
+        {
+          "@type": "Question",
+          "name": "¿RegLint reemplaza a golangci-lint o tfsec?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. golangci-lint es un ejecutor de linters específicos de Go, y tfsec (hoy parte de Trivy) revisa Terraform contra un conjunto de reglas integrado. RegLint no conoce Go ni Terraform de fábrica: aplica las reglas regex que definas, en esos archivos y en todos los demás. Conserva la herramienta del lenguaje y suma RegLint al lado." }
+        },
+        {
+          "@type": "Question",
+          "name": "¿RegLint funciona con GitHub code scanning?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Sí. --format sarif genera un informe que github/codeql-action/upload-sarif sube, así que los hallazgos aparecen bajo Code scanning alerts en la pestaña Security del repositorio, junto a los resultados de CodeQL. Como alternativa, --format github escribe anotaciones en el pull request sin paso de subida." }
+        },
+        {
+          "@type": "Question",
+          "name": "¿RegLint es gratis?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Sí. RegLint tiene licencia MIT, sin plan pago ni servicio alojado. En GitHub, code scanning requiere una licencia de GitHub Code Security solo para repositorios privados e internos." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+  :root {
+    --bg: #0b0e14; --surface: #121722; --surface2: #1a2130;
+    --border: #2a3348; --fg: #e6e9f0; --muted: #9aa4b8;
+    --accent: #7c93ff; --accent-strong: #4051b5;
+    --code-bg: #0e1420;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #ffffff; --surface: #f5f7fa; --surface2: #eef1f6;
+      --border: #d9dfe9; --fg: #1a2130; --muted: #5c6778;
+      --accent: #4051b5; --accent-strong: #31408f;
+      --code-bg: #f0f3f8;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    background: var(--bg); color: var(--fg);
+    font: 16px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+
+  nav {
+    display: flex; align-items: center; gap: 24px; row-gap: 6px; flex-wrap: wrap;
+    padding: 18px 0; border-bottom: 1px solid var(--border);
+  }
+  nav .brand { font-weight: 700; font-size: 18px; color: var(--fg); }
+  nav .brand span { color: var(--accent); }
+  nav .links { margin-left: auto; display: flex; gap: 20px; font-size: 15px; }
+
+  header.hero { padding: 88px 0 56px; text-align: center; }
+  .badges { display: flex; gap: 8px; justify-content: center; margin-bottom: 28px; flex-wrap: wrap; }
+  .badges img { height: 20px; }
+  h1 { font-size: clamp(32px, 5.4vw, 56px); line-height: 1.12; letter-spacing: -0.02em; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .sub {
+    max-width: 720px; margin: 20px auto 0; color: var(--muted);
+    font-size: clamp(17px, 2.2vw, 20px);
+  }
+  .cta { display: flex; gap: 14px; justify-content: center; margin-top: 36px; flex-wrap: wrap; }
+  .btn {
+    display: inline-block; padding: 13px 26px; border-radius: 10px;
+    font-weight: 600; font-size: 16px; border: 1px solid transparent;
+  }
+  .btn.primary { background: var(--accent-strong); color: #fff; }
+  .btn.primary:hover { filter: brightness(1.15); text-decoration: none; }
+  .btn.ghost { border-color: var(--border); color: var(--fg); background: var(--surface); }
+  .btn.ghost:hover { border-color: var(--accent); text-decoration: none; }
+
+  .install {
+    max-width: 680px; margin: 44px auto 0; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+    text-align: left;
+  }
+  .install .cmd + .cmd { margin-top: 4px; }
+  .install .cmd {
+    display: flex; align-items: center; gap: 10px;
+    font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    padding: 8px 10px; border-radius: 8px;
+  }
+  .install .cmd:hover { background: var(--surface2); }
+  .install .cmd code { flex: 1; min-width: 0; color: var(--fg); overflow-x: auto; white-space: nowrap; }
+  .install .cmd .tag { color: var(--muted); font-family: inherit; font-size: 12px; min-width: 58px; }
+  .copy {
+    background: none; border: 1px solid var(--border); color: var(--muted);
+    border-radius: 6px; padding: 6px 12px; font-size: 12px; cursor: pointer;
+  }
+  .copy:hover { color: var(--fg); border-color: var(--accent); }
+
+  .pillars {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px; padding: 56px 0;
+  }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 26px;
+  }
+  .card h2 { font-size: 19px; margin-bottom: 10px; }
+  .card p { color: var(--muted); font-size: 15px; }
+  .card p code, .why code, .sec code {
+    font: 0.9em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: var(--code-bg); border: 1px solid var(--border);
+    border-radius: 5px; padding: 1px 5px; color: var(--fg);
+  }
+  .card a { font-size: 14px; font-weight: 600; display: inline-block; margin-top: 14px; }
+
+  .why { padding: 24px 0 64px; }
+  .why h2 { font-size: 26px; text-align: center; margin-bottom: 8px; }
+  .why .lead { text-align: center; color: var(--muted); max-width: 640px; margin: 0 auto 30px; }
+  .tablewrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; min-width: 720px; }
+  th, td { text-align: left; padding: 11px 14px; border: 1px solid var(--border); }
+  th { background: var(--surface2); }
+  td:first-child { font-weight: 600; }
+  .reglint-col { background: var(--surface); color: var(--fg); }
+  .sec { padding: 44px 0 20px; border-top: 1px solid var(--border); }
+  .sec h2 { font-size: 24px; margin-bottom: 12px; }
+  .sec h3 { font-size: 17px; margin: 22px 0 6px; }
+  .sec p, .sec li { color: var(--muted); }
+  .sec p { margin-bottom: 12px; }
+  .sec ul, .sec ol { padding-left: 22px; margin-bottom: 12px; }
+  .sec li { margin-bottom: 6px; }
+  .sec table { min-width: 640px; margin-bottom: 12px; }
+  pre {
+    background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px 16px; margin: 12px 0 16px; overflow-x: auto; text-align: left;
+    font: 13.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--fg);
+  }
+
+  .band {
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    background: var(--surface); text-align: center; padding: 52px 24px;
+  }
+  .band h2 { font-size: 26px; margin-bottom: 10px; }
+  .band p { color: var(--muted); margin-bottom: 26px; }
+
+  footer {
+    padding: 36px 0 48px; color: var(--muted); font-size: 14px;
+    display: flex; gap: 20px; flex-wrap: wrap; align-items: center;
+  }
+  footer .links { margin-left: auto; display: flex; gap: 18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav>
+    <div class="brand">reg<span>lint</span></div>
+    <div class="links">
+      <a href="/quickstart/">Guía rápida</a>
+      <a href="/cli/">CLI</a>
+      <a href="/faq/">FAQ</a>
+      <a href="https://github.com/reglint/reglint">GitHub</a>
+      <a href="/">English</a>
+    </div>
+  </nav>
+
+  <main>
+  <header class="hero">
+    <div class="badges">
+      <img src="https://img.shields.io/github/v/release/reglint/reglint" alt="Última versión">
+      <img src="https://img.shields.io/github/actions/workflow/status/reglint/reglint/quality.yml?label=quality" alt="quality">
+      <img src="https://img.shields.io/badge/license-MIT-blue" alt="Licencia MIT">
+    </div>
+    <h1>Tu propio linter de GitHub Actions,<br>definido en <em>regex YAML</em>.</h1>
+    <p class="sub">RegLint es una herramienta de análisis estático de código para GitHub Actions: las reglas se escriben en YAML simple y un único binario estático en Go escanea cualquier lenguaje, publica los hallazgos como anotaciones en el pull request o como alertas de code scanning, y falla el build en la severidad que elijas.</p>
+    <div class="cta">
+      <a class="btn primary" href="/quickstart/">Empezar</a>
+    </div>
+
+    <div class="install" id="install">
+      <div class="cmd"><span class="tag">brew</span><code>brew install reglint/tap/reglint</code><button type="button" class="copy" aria-live="polite" data-copy="brew install reglint/tap/reglint">copiar</button></div>
+      <div class="cmd"><span class="tag">curl</span><code>curl -fsSL https://raw.githubusercontent.com/reglint/reglint/main/install.sh | sh</code><button type="button" class="copy" aria-live="polite" data-copy="curl -fsSL https://raw.githubusercontent.com/reglint/reglint/main/install.sh | sh">copiar</button></div>
+      <div class="cmd"><span class="tag">go</span><code>go install github.com/reglint/reglint/cmd/reglint@latest</code><button type="button" class="copy" aria-live="polite" data-copy="go install github.com/reglint/reglint/cmd/reglint@latest">copiar</button></div>
+    </div>
+  </header>
+
+  <section class="pillars">
+    <div class="card">
+      <h2>Reglas en YAML simple</h2>
+      <p>Un mensaje, una expresión regular RE2 y una severidad: eso es una regla. Sin DSL que aprender ni servidor que correr. Cada regla se puede acotar por patrones glob, asignarle un nivel de severidad y hacer fallar el build con <code>--fail-on</code>.</p>
+      <a href="/configuration/">Referencia de configuración →</a>
+    </div>
+    <div class="card">
+      <h2>Pensado para agentes de IA</h2>
+      <p>Escaneos deterministas que un agente de IA puede ejecutar y repetir con confianza: solo los archivos en staging o las líneas agregadas, con un baseline para suprimir hallazgos históricos, y el skill <code>reglint-setup</code> que configura todo.</p>
+      <a href="/agents/">Por qué agentes y CI/CD →</a>
+    </div>
+    <div class="card">
+      <h2>Barreras de CI sin código extra</h2>
+      <p>Anotaciones nativas en el pull request, SARIF para code scanning y JSON para otras herramientas, todo desde un solo binario. O la acción <code>reglint-action</code>, que verifica el checksum y se fija por versión en un solo paso.</p>
+      <a href="/ci/">Ver recetas de CI →</a>
+    </div>
+  </section>
+
+  <section class="why">
+    <h2>¿Por qué RegLint?</h2>
+    <p class="lead">Entre los pipelines de <code>grep</code> improvisados y los analizadores pesados por lenguaje existe el hueco que todo equipo encuentra: reglas propias, aplicadas en todos lados, hoy.</p>
+    <div class="tablewrap">
+      <table>
+        <tr><th></th><th>grep + scripts</th><th>Escáneres de secretos</th><th>Semgrep</th><th class="reglint-col">RegLint</th></tr>
+        <tr><td>Reglas propias</td><td>Scripts ad hoc</td><td>Conjuntos de reglas TOML</td><td>DSL por lenguaje</td><td class="reglint-col">Un esquema YAML, todos los tipos de archivo</td></tr>
+        <tr><td>Cobertura de lenguajes</td><td>Cualquier texto</td><td>Solo patrones de secretos</td><td>Un lenguaje por conjunto de reglas</td><td class="reglint-col">Cualquier texto</td></tr>
+        <tr><td>Severidad + umbral de fallo</td><td>Códigos de salida a mano</td><td>Varía</td><td>Sí</td><td class="reglint-col">Incluido (<code>--fail-on</code>)</td></tr>
+        <tr><td>Baseline de hallazgos conocidos</td><td>No</td><td>Varía</td><td>Varía</td><td class="reglint-col">Incluido</td></tr>
+        <tr><td>Anotaciones en PR + SARIF</td><td>No</td><td>Varía</td><td>Herramientas extra</td><td class="reglint-col">Formatos de salida nativos</td></tr>
+        <tr><td>Despliegue</td><td>Tus scripts</td><td>Un binario</td><td>Binario o servidor</td><td class="reglint-col">Un único binario estático</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="sec" id="github-actions">
+    <h2>Cómo usar RegLint como linter de GitHub Actions</h2>
+    <p>RegLint corre en GitHub Actions a través de <a href="https://github.com/reglint/reglint-action">reglint/reglint-action</a>: un solo paso instala el binario verificado por checksum, escanea el checkout y hace fallar el job cuando un hallazgo alcanza el umbral de severidad. Los hallazgos aparecen como anotaciones en el pull request, en línea con el diff, sin token ni permisos extra.</p>
+    <pre><code>name: reglint
+on: [push]
+jobs:
+  reglint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: reglint/reglint-action@v1.1.0
+        with:
+          fail-on: error</code></pre>
+    <p>Para analizar solo las líneas que agrega un pull request, o compilar el binario en lugar de usar la acción, consulta las <a href="/ci/">recetas de CI</a> (en inglés).</p>
+  </section>
+
+  <section class="sec" id="code-scanning">
+    <h2>Cómo enviar los resultados de RegLint a GitHub code scanning</h2>
+    <p>GitHub code scanning (escaneo de código de GitHub) es la vista de alertas bajo la pestaña Security de un repositorio. Acepta resultados del motor propio de GitHub, CodeQL, y de cualquier herramienta de terceros que genere SARIF. RegLint escribe SARIF con <code>--format sarif</code>, así que sus hallazgos aparecen como <em>Code scanning alerts</em> junto a los de CodeQL, con el mismo flujo de triaje y descarte. La subida requiere un paso extra, <code>github/codeql-action/upload-sarif</code>, y el permiso <code>security-events: write</code>. El workflow completo está en la <a href="/ci/#sarif-recipe-github-actions">receta SARIF</a>.</p>
+  </section>
+
+  <section class="sec" id="compare">
+    <h2>Comparación de RegLint con otras herramientas de code scanning y linters para GitHub</h2>
+    <p>La mayoría de los linters ejecutan un conjunto fijo de controles por lenguaje. RegLint ejecuta las reglas que escribes, en todos los tipos de archivo del repositorio, y reporta a través de las mismas superficies de GitHub.</p>
+    <div class="tablewrap">
+      <table>
+        <tr><th>Herramienta</th><th>Qué analiza</th><th>De dónde salen las reglas</th><th>Para qué sirve</th></tr>
+        <tr><td>CodeQL (GitHub code scanning)</td><td>Análisis semántico y de flujo de datos en los lenguajes soportados</td><td>Consultas de seguridad de GitHub</td><td>Vulnerabilidades de seguridad en código de aplicación</td></tr>
+        <tr><td>Super-Linter</td><td>Empaqueta muchos linters existentes, uno por lenguaje</td><td>La configuración de cada linter incluido</td><td>Controles estándar de estilo y corrección en un repositorio poliglota</td></tr>
+        <tr><td>golangci-lint</td><td>Solo Go; un ejecutor de muchos linters de Go</td><td>El ecosistema de linters de Go</td><td>Idiomas y errores de Go</td></tr>
+        <tr><td>tfsec (hoy parte de Trivy)</td><td>Malas configuraciones de Terraform</td><td>Controles integrados</td><td>Seguridad de infraestructura como código</td></tr>
+        <tr><td>Semgrep</td><td>Comparación de patrones por lenguaje</td><td>Reglas de la comunidad y propias</td><td>Reglas personalizadas con conocimiento del lenguaje</td></tr>
+        <tr><td class="reglint-col">RegLint</td><td class="reglint-col">Texto plano, cualquier tipo de archivo, regex RE2</td><td class="reglint-col">Tus propias reglas YAML</td><td class="reglint-col">Reglas internas que cruzan lenguajes: APIs prohibidas, secretos, encabezados, políticas de TODO</td></tr>
+      </table>
+    </div>
+    <p>Estas herramientas se combinan bien. Las <a href="/comparisons/">comparaciones lado a lado</a> (en inglés) explican cuándo RegLint reemplaza una herramienta y cuándo corre junto a ella.</p>
+  </section>
+
+  <section class="sec" id="security">
+    <h2>¿RegLint es un escáner SAST?</h2>
+    <p>En parte. RegLint es análisis estático, así que tiene lugar en el mismo pipeline de escaneo de seguridad que las herramientas SAST, pero compara patrones en lugar de seguir el flujo de datos. No puede decirte que una entrada del usuario llega a una consulta SQL. Sí puede marcar un token escrito directamente en el código, una llamada a una función de hash prohibida, una URL <code>http://</code> o un flag de depuración activado, porque cada uno de esos casos es un patrón que se puede escribir como expresión regular.</p>
+    <p>Eso lo convierte en un buen escaneo de seguridad liviano para GitHub Actions cuando la regla se puede expresar como regex, y en un mal sustituto de CodeQL para vulnerabilidades de tipo taint. En un plan de seguridad de aplicaciones, conviene usar ambos: CodeQL para las clases de vulnerabilidad que conoce, RegLint para las políticas que solo tu equipo puede definir.</p>
+  </section>
+
+  <section class="sec" id="pricing">
+    <h2>¿Cuánto cuesta RegLint, y code scanning de GitHub es gratis?</h2>
+    <p>RegLint es gratuito y tiene licencia MIT, sin plan pago, servicio alojado ni cuenta. Cada ejecución del workflow consume minutos de GitHub Actions como cualquier otro job. GitHub exige una licencia de GitHub Code Security solo para usar code scanning en repositorios privados e internos; los repositorios públicos pueden subir SARIF y usar las alertas sin ella (<a href="https://docs.github.com/en/code-security/how-tos/find-and-fix-code-vulnerabilities/integrate-with-existing-tools/upload-sarif-file">GitHub Docs</a>, verificado en diciembre de 2026).</p>
+  </section>
+
+  <section class="sec" id="faq">
+    <h2>Preguntas frecuentes</h2>
+    <h3>¿Qué es RegLint?</h3>
+    <p>Un linter de análisis estático de código cuyas reglas se escriben en YAML simple: un mensaje, una expresión regular RE2 y una severidad. Un único binario estático en Go escanea cualquier tipo de archivo y reporta los hallazgos como salida de consola, JSON, SARIF o anotaciones de GitHub Actions en el pull request.</p>
+    <h3>¿En qué se diferencia RegLint de Super-Linter?</h3>
+    <p>Super-Linter ejecuta una colección empaquetada de linters existentes, cada uno con su propia configuración, dentro de un contenedor Docker. RegLint ejecuta solo las reglas que escribes, en un solo archivo YAML, con un único esquema para todos los lenguajes. Muchos equipos usan ambos: Super-Linter para los controles estándar, RegLint para reglas internas que ningún linter trae.</p>
+    <h3>¿RegLint reemplaza a golangci-lint o tfsec?</h3>
+    <p>No. golangci-lint es un ejecutor de linters específicos de Go, y tfsec (hoy parte de Trivy) revisa Terraform contra un conjunto de reglas integrado. RegLint no conoce Go ni Terraform de fábrica: aplica las reglas regex que definas, en esos archivos y en todos los demás. Conserva la herramienta del lenguaje y suma RegLint al lado.</p>
+    <h3>¿RegLint funciona con GitHub code scanning?</h3>
+    <p>Sí. <code>--format sarif</code> genera un informe que <code>github/codeql-action/upload-sarif</code> sube, así que los hallazgos aparecen bajo Code scanning alerts en la pestaña Security del repositorio, junto a los resultados de CodeQL. Como alternativa, <code>--format github</code> escribe anotaciones en el pull request sin paso de subida.</p>
+    <h3>¿RegLint es gratis?</h3>
+    <p>Sí. RegLint tiene licencia MIT, sin plan pago ni servicio alojado. En GitHub, code scanning requiere una licencia de GitHub Code Security solo para repositorios privados e internos.</p>
+  </section>
+
+  <div class="band">
+    <h2>Tu primera regla en dos comandos</h2>
+    <p><code>reglint init</code> escribe una configuración inicial con reglas de detección de secretos. <code>reglint analyze</code> la ejecuta. Eso es toda la puesta en marcha.</p>
+    <a class="btn primary" href="/quickstart/">Guía rápida</a>
+  </div>
+
+  </main>
+
+  <footer>
+    <div>© 2026 reglint · Licencia MIT</div>
+    <div class="links">
+      <a href="https://github.com/reglint/reglint">Código</a>
+      <a href="https://github.com/reglint/reglint/releases">Versiones</a>
+      <a href="https://github.com/reglint/reglint-action">GitHub Action</a>
+      <a href="/overview/">Documentación (en inglés)</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/">English</a>
+    </div>
+  </footer>
+
+</div>
+<script data-goatcounter="https://reglint.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+  document.querySelectorAll('.copy').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var text = b.dataset.copy;
+      var done = function () {
+        b.textContent = 'copiado';
+        setTimeout(function () { b.textContent = 'copiar'; }, 1500);
+      };
+      var fallback = function () {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { if (document.execCommand('copy')) done(); } catch (e) {}
+        document.body.removeChild(ta);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done, fallback);
+      } else {
+        fallback();
+      }
+    });
+  });
+</script>
+</body>
+</html>
