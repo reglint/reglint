@@ -7,6 +7,7 @@ Apply when writing or modifying reglint code.
 - Keep scans deterministic and reproducible.
 - Skip binary/oversized files per spec; record skipped-file stats.
 - Treat match text as sensitive; keep it out of console output. Match text is user source code contents, so printing it can leak source into logs.
+- When multiple code paths do similar work with small variations, consolidate into shared services with request structs.
 
 ## Code structure
 
