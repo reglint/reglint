@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- `analyze` no longer runs a rule's regex on files that cannot contain any of the literals the regex requires, which makes scans faster without changing results.
+
 ## [1.1.1] - 2026-11-17
 
 ### Fixed
