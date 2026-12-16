@@ -275,10 +275,11 @@ func dirPruned(relDir string, exclude []string) (bool, error) {
 }
 
 type compiledRule struct {
-	rule    rules.Rule
-	regex   *regexp.Regexp
-	paths   []string
-	exclude []string
+	rule      rules.Rule
+	regex     *regexp.Regexp
+	prefilter prefilter
+	paths     []string
+	exclude   []string
 }
 
 type fileEntry struct {
@@ -564,6 +565,7 @@ func scanEntry(
 		return scanEntryResult{entryIndex: entryIndex, filePath: entry.relPath}
 	}
 	content := string(contentBytes)
+	var folded string
 
 	matches := make([]Match, 0)
 	for _, rule := range compiled {
@@ -572,6 +574,12 @@ func scanEntry(
 			return scanEntryResult{filePath: entry.relPath, err: err}
 		}
 		if !match {
+			continue
+		}
+		if folded == "" && rule.prefilter.needsFold() {
+			folded = foldCopy(content)
+		}
+		if !rule.prefilter.mayMatch(content, folded) {
 			continue
 		}
 
@@ -788,10 +796,11 @@ func compileRules(ruleList []rules.Rule, defaultInclude []string, defaultExclude
 			exclude = append([]string{}, defaultExclude...)
 		}
 		compiled[i] = compiledRule{
-			rule:    rule,
-			regex:   regex,
-			paths:   paths,
-			exclude: exclude,
+			rule:      rule,
+			regex:     regex,
+			prefilter: newPrefilter(regex),
+			paths:     paths,
+			exclude:   exclude,
 		}
 	}
 
