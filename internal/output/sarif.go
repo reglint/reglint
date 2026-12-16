@@ -14,7 +14,6 @@ import (
 )
 
 const (
-	sarifVersion  = "2.1.0"
 	sarifSchema   = "https://json.schemastore.org/sarif-2.1.0.json"
 	sarifToolName = "RegLint"
 )

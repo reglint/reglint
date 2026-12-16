@@ -4,6 +4,7 @@ package output
 import (
 	"bytes"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -14,7 +15,12 @@ import (
 	"github.com/reglint/reglint/internal/scan"
 )
 
-func TestWriteConsoleNoMatches(t *testing.T) {
+// renderPlainConsole renders with colors forced off, as tests inspect plain output.
+func renderPlainConsole(result scan.Result, out io.Writer) error {
+	return WriteConsoleWithSettings(result, ConsoleColorSettings{Enabled: false, Source: ConsoleColorSourceConfig}, out)
+}
+
+func TestConsoleOutputNoMatches(t *testing.T) {
 	t.Parallel()
 
 	result := scan.Result{
@@ -28,7 +34,7 @@ func TestWriteConsoleNoMatches(t *testing.T) {
 	}
 
 	var buffer bytes.Buffer
-	if err := WriteConsole(result, &buffer); err != nil {
+	if err := renderPlainConsole(result, &buffer); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
@@ -39,7 +45,7 @@ func TestWriteConsoleNoMatches(t *testing.T) {
 	}
 }
 
-func TestWriteConsoleOrdersAndGroupsMatches(t *testing.T) {
+func TestConsoleOutputOrdersAndGroupsMatches(t *testing.T) {
 	t.Parallel()
 
 	result := scan.Result{
@@ -89,14 +95,14 @@ func TestWriteConsoleOrdersAndGroupsMatches(t *testing.T) {
 	}
 
 	var buffer bytes.Buffer
-	if err := WriteConsole(result, &buffer); err != nil {
+	if err := renderPlainConsole(result, &buffer); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
 	assertConsoleOutput(t, buffer.String(), expectedGroupedOutput(t))
 }
 
-func TestWriteConsoleDeterministicAcrossEquivalentSortKeys(t *testing.T) {
+func TestConsoleOutputDeterministicAcrossEquivalentSortKeys(t *testing.T) {
 	t.Parallel()
 
 	base := t.TempDir()
@@ -134,12 +140,12 @@ func TestWriteConsoleDeterministicAcrossEquivalentSortKeys(t *testing.T) {
 	}
 
 	var bufferAB bytes.Buffer
-	if err := WriteConsole(resultAB, &bufferAB); err != nil {
+	if err := renderPlainConsole(resultAB, &bufferAB); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
 	var bufferBA bytes.Buffer
-	if err := WriteConsole(resultBA, &bufferBA); err != nil {
+	if err := renderPlainConsole(resultBA, &bufferBA); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
@@ -228,7 +234,7 @@ func TestWriteConsoleWithSettingsDisabledMatchesPlainOutput(t *testing.T) {
 	}
 
 	var plainBuffer bytes.Buffer
-	if err := WriteConsole(result, &plainBuffer); err != nil {
+	if err := renderPlainConsole(result, &plainBuffer); err != nil {
 		t.Fatalf("unexpected plain output error: %v", err)
 	}
 
@@ -328,7 +334,7 @@ func TestWriteConsoleWithSettingsUnknownSeverityStaysPlain(t *testing.T) {
 	}
 }
 
-func TestWriteConsoleReturnsErrorForEmptyFilePath(t *testing.T) {
+func TestConsoleOutputReturnsErrorForEmptyFilePath(t *testing.T) {
 	t.Parallel()
 
 	result := scan.Result{
@@ -336,7 +342,7 @@ func TestWriteConsoleReturnsErrorForEmptyFilePath(t *testing.T) {
 		Stats:   scan.Stats{FilesScanned: 1, Matches: 1},
 	}
 
-	if err := WriteConsole(result, &bytes.Buffer{}); err == nil {
+	if err := renderPlainConsole(result, &bytes.Buffer{}); err == nil {
 		t.Fatal("expected error for empty file path")
 	}
 }
@@ -427,7 +433,7 @@ func TestFormatConsoleMatchLine(t *testing.T) {
 		Column:   5,
 	}
 
-	line, err := formatConsoleMatchLine(match)
+	line, err := formatConsoleMatchLineWithColor(match, false)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -444,7 +450,7 @@ func TestFormatConsoleMatchLine(t *testing.T) {
 	}
 }
 
-func TestWriteConsoleUsesScanRootForAbsolutePath(t *testing.T) {
+func TestConsoleOutputUsesScanRootForAbsolutePath(t *testing.T) {
 	t.Parallel()
 
 	root := t.TempDir()
@@ -482,7 +488,7 @@ func TestWriteConsoleUsesScanRootForAbsolutePath(t *testing.T) {
 	}
 
 	var buffer bytes.Buffer
-	if err := WriteConsole(result, &buffer); err != nil {
+	if err := renderPlainConsole(result, &buffer); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
@@ -515,7 +521,7 @@ func TestFormatConsoleMatchLineReturnsErrorWhenCwdMissing(t *testing.T) {
 		t.Fatalf("unexpected remove error: %v", err)
 	}
 
-	_, err = formatConsoleMatchLine(scan.Match{FilePath: "relative/file.go", Line: 1})
+	_, err = formatConsoleMatchLineWithColor(scan.Match{FilePath: "relative/file.go", Line: 1}, false)
 	if err == nil {
 		t.Fatalf("expected error with missing cwd")
 	}

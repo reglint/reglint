@@ -39,11 +39,6 @@ func normalizeConsoleColorSettings(settings ConsoleColorSettings) ConsoleColorSe
 	return settings
 }
 
-// WriteConsole renders a scan result to the provided writer.
-func WriteConsole(result scan.Result, out io.Writer) error {
-	return writeConsole(result, ConsoleColorSettings{Enabled: false, Source: ConsoleColorSourceConfig}, out)
-}
-
 func writeConsole(result scan.Result, settings ConsoleColorSettings, out io.Writer) error {
 	matches := append([]scan.Match{}, result.Matches...)
 	sort.Slice(matches, func(i, j int) bool {
@@ -133,10 +128,6 @@ func appendConsoleMatches(builder *strings.Builder, matches []scan.Match, colors
 	}
 
 	return nil
-}
-
-func formatConsoleMatchLine(match scan.Match) (string, error) {
-	return formatConsoleMatchLineWithColor(match, false)
 }
 
 func formatConsoleMatchLineWithColor(match scan.Match, colorsEnabled bool) (string, error) {

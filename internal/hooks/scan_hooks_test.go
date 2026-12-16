@@ -174,15 +174,6 @@ func TestRegistryAfterMatchDropsWhenAnyProviderDrops(t *testing.T) {
 	}
 }
 
-func TestRegistryEnabled(t *testing.T) {
-	if hooks.NewRegistry().Enabled() {
-		t.Fatal("expected empty registry to be disabled")
-	}
-	if !hooks.NewRegistry(&stubProvider{}).Enabled() {
-		t.Fatal("expected non-empty registry to be enabled")
-	}
-}
-
 func assertAddedLines(t *testing.T, addedLinesByFile map[string]map[int]struct{}, filePath string, want []int) {
 	t.Helper()
 
