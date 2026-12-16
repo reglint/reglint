@@ -4,19 +4,6 @@ description: RegLint FAQ — differences from Super-Linter, CodeQL, golangci-lin
 
 # FAQ
 
-## Troubleshooting
-
-- `config file not found: reglint-rules.yaml`
-  - Run `reglint init` in the repository root or pass `--config <path>`.
-- `effective --git-mode=diff requires --git-diff`
-  - Add `--git-diff <target>` when using `--git-mode diff`.
-- `--out-json is required` or `--out-sarif is required`
-  - When selecting multiple formats, provide an output file path for each non-console formatter.
-- Command exits `2` in CI
-  - This is expected when `--fail-on` threshold is met; tune `failOn` in config or CLI if needed.
-- No findings in staged/diff mode when you expected matches
-  - Verify file selection (`--git-mode`, `--git-diff`) and ignore settings (`--no-gitignore`, `--no-ignore-files`).
-
 ## What is RegLint?
 
 A regex-based linter for source repositories. You define rules in a YAML file (`reglint-rules.yaml`), point RegLint at a directory, and it reports every match with file, line, and column plus a severity. It ships as a single static binary written in Go.
@@ -56,6 +43,19 @@ Ignore files are processed by default in this order: `.gitignore`, `.ignore`, `.
 ## How do I adopt RegLint on a legacy codebase?
 
 Generate a baseline once with `--write-baseline`, commit it, and run with `--baseline` in CI so only new findings fail the build. See [Baseline Workflow](baseline.md).
+
+## Troubleshooting
+
+- `config file not found: reglint-rules.yaml`
+  - Run `reglint init` in the repository root or pass `--config <path>`.
+- `effective --git-mode=diff requires --git-diff`
+  - Add `--git-diff <target>` when using `--git-mode diff`.
+- `--out-json is required` or `--out-sarif is required`
+  - When selecting multiple formats, provide an output file path for each non-console formatter.
+- Command exits `2` in CI
+  - This is expected when `--fail-on` threshold is met; tune `failOn` in config or CLI if needed.
+- No findings in staged/diff mode when you expected matches
+  - Verify file selection (`--git-mode`, `--git-diff`) and ignore settings (`--no-gitignore`, `--no-ignore-files`).
 
 <script type="application/ld+json">
 {

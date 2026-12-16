@@ -112,14 +112,14 @@
     --bg: #0b0e14; --surface: #121722; --surface2: #1a2130;
     --border: #2a3348; --fg: #e6e9f0; --muted: #9aa4b8;
     --accent: #7c93ff; --accent-strong: #4051b5;
-    --code-bg: #0e1420;
+    --code-bg: #0e1420; --err: #ff8a80;
   }
   @media (prefers-color-scheme: light) {
     :root {
       --bg: #ffffff; --surface: #f5f7fa; --surface2: #eef1f6;
       --border: #d9dfe9; --fg: #1a2130; --muted: #5c6778;
       --accent: #4051b5; --accent-strong: #31408f;
-      --code-bg: #f0f3f8;
+      --code-bg: #f0f3f8; --err: #b3261e;
     }
   }
   * { box-sizing: border-box; margin: 0; }
@@ -143,11 +143,10 @@
   nav .brand span { color: var(--accent); }
   nav .links { margin-left: auto; display: flex; gap: 20px; font-size: 15px; }
 
-  header.hero { padding: 88px 0 56px; text-align: center; }
+  header.hero { padding: 64px 0 56px; text-align: center; }
   .badges { display: flex; gap: 8px; justify-content: center; margin-bottom: 28px; flex-wrap: wrap; }
   .badges img { height: 20px; }
   h1 { font-size: clamp(32px, 5.4vw, 56px); line-height: 1.12; letter-spacing: -0.02em; }
-  h1 em { font-style: normal; color: var(--accent); }
   .sub {
     max-width: 720px; margin: 20px auto 0; color: var(--muted);
     font-size: clamp(17px, 2.2vw, 20px);
@@ -174,22 +173,36 @@
     padding: 8px 10px; border-radius: 8px;
   }
   .install .cmd:hover { background: var(--surface2); }
-  .install .cmd code { flex: 1; min-width: 0; color: var(--fg); overflow-x: auto; white-space: nowrap; }
+  .install .cmd code { flex: 1; min-width: 0; color: var(--fg); white-space: pre-wrap; overflow-wrap: anywhere; }
   .install .cmd .tag { color: var(--muted); font-family: inherit; font-size: 12px; min-width: 58px; }
   .copy {
     background: none; border: 1px solid var(--border); color: var(--muted);
     border-radius: 6px; padding: 6px 12px; font-size: 12px; cursor: pointer;
   }
   .copy:hover { color: var(--fg); border-color: var(--accent); }
+  @media (max-width: 520px) {
+    .install .cmd { flex-wrap: wrap; }
+    .install .cmd .tag { flex-basis: 100%; min-width: 0; }
+  }
+
+  .sample {
+    margin: 36px 0 0; text-align: left;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+  }
+  @media (max-width: 720px) { .sample { grid-template-columns: minmax(0, 1fr); } }
+  .sample figure { margin: 0; min-width: 0; display: flex; flex-direction: column; }
+  .sample figcaption {
+    color: var(--muted); font: 12.5px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    margin-bottom: 6px;
+  }
+  .sample pre { margin: 0; flex: 1; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .sample .err { color: var(--err); font-weight: 700; }
 
   .pillars {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: 18px; padding: 56px 0;
   }
-  .card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 14px; padding: 26px;
-  }
+  .card { border-top: 1px solid var(--border); padding-top: 22px; }
   .card h2 { font-size: 19px; margin-bottom: 10px; }
   .card p { color: var(--muted); font-size: 15px; }
   .card p code, .why code, .sec code {
@@ -233,7 +246,7 @@
     padding: 36px 0 48px; color: var(--muted); font-size: 14px;
     display: flex; gap: 20px; flex-wrap: wrap; align-items: center;
   }
-  footer .links { margin-left: auto; display: flex; gap: 18px; }
+  footer .links { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px 18px; }
 </style>
 </head>
 <body>
@@ -256,34 +269,51 @@
       <img src="https://img.shields.io/github/actions/workflow/status/reglint/reglint/quality.yml?label=quality" alt="quality">
       <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license">
     </div>
-    <h1>Your own GitHub Actions linter,<br>defined in <em>YAML regex</em>.</h1>
+    <h1>Your own GitHub Actions linter,<br>defined in YAML regex.</h1>
     <p class="sub">RegLint is a static code analysis linter for GitHub Actions with rules you write in plain YAML. One static Go binary scans any language, reports findings as PR annotations or code scanning alerts, and fails the build at the severity you choose.</p>
     <div class="cta">
       <a class="btn primary" href="/quickstart/">Get started</a>
     </div>
 
     <div class="install" id="install">
-      <div class="cmd"><span class="tag">brew</span><code>brew install reglint/tap/reglint</code><button type="button" class="copy" aria-live="polite" data-copy="brew install reglint/tap/reglint">copy</button></div>
-      <div class="cmd"><span class="tag">curl</span><code>curl -fsSL https://raw.githubusercontent.com/reglint/reglint/main/install.sh | sh</code><button type="button" class="copy" aria-live="polite" data-copy="curl -fsSL https://raw.githubusercontent.com/reglint/reglint/main/install.sh | sh">copy</button></div>
-      <div class="cmd"><span class="tag">go</span><code>go install github.com/reglint/reglint/cmd/reglint@latest</code><button type="button" class="copy" aria-live="polite" data-copy="go install github.com/reglint/reglint/cmd/reglint@latest">copy</button></div>
+      <div class="cmd"><span class="tag">brew</span><code>brew install reglint/tap/reglint</code><button type="button" class="copy" aria-live="polite" aria-label="Copy the brew install command" data-copy="brew install reglint/tap/reglint">copy</button></div>
+      <div class="cmd"><span class="tag">curl</span><code>curl -fsSL https://raw.githubusercontent.com/reglint/reglint/main/install.sh | sh</code><button type="button" class="copy" aria-live="polite" aria-label="Copy the curl install command" data-copy="curl -fsSL https://raw.githubusercontent.com/reglint/reglint/main/install.sh | sh">copy</button></div>
+      <div class="cmd"><span class="tag">go</span><code>go install github.com/reglint/reglint/cmd/reglint@latest</code><button type="button" class="copy" aria-live="polite" aria-label="Copy the go install command" data-copy="go install github.com/reglint/reglint/cmd/reglint@latest">copy</button></div>
+    </div>
+    <div class="sample">
+      <figure>
+        <figcaption>reglint-rules.yaml</figcaption>
+        <pre><code>rules:
+  - message: "Avoid hardcoded token: $1"
+    regex: "token\\s*[:=]\\s*([A-Za-z0-9_-]+)"
+    severity: "error"
+    paths:
+      - "src/**"</code></pre>
+      </figure>
+      <figure>
+        <figcaption>reglint analyze</figcaption>
+        <pre><code>src/client.go
+- <span class="err">ERROR</span> 42:12 Avoid hardcoded token: sk_live_example
+  src/client.go:42</code></pre>
+      </figure>
     </div>
   </header>
 
   <section class="pillars">
     <div class="card">
       <h2>Rules in plain YAML</h2>
-      <p>A message, an RE2 regex, a severity — that's a rule. No DSL to learn, no server to run. Scope rules by glob, set severity levels, and fail builds with <code>--fail-on</code>.</p>
-      <a href="/configuration/">Read the config reference →</a>
+      <p>A message, an RE2 regex, a severity: that's a rule. No DSL to learn, no server to run. Scope rules by glob, set severity levels, and fail builds with <code>--fail-on</code>.</p>
+      <a href="/configuration/">Read the config reference</a>
     </div>
     <div class="card">
       <h2>Built for AI agents</h2>
       <p>Deterministic scans agents can trust and re-run. Scan only staged or added lines, suppress legacy findings with baselines, and let the <code>reglint-setup</code> skill configure everything.</p>
-      <a href="/agents/">Why agents and CI/CD →</a>
+      <a href="/agents/">Why agents and CI/CD</a>
     </div>
     <div class="card">
       <h2>CI gates without glue</h2>
-      <p>Native GitHub PR annotations, SARIF for code scanning, JSON for machines — all from one binary. Or use the checksum-verified <code>reglint-action</code> and pin it in one step.</p>
-      <a href="/ci/">See CI recipes →</a>
+      <p>Native GitHub PR annotations, SARIF for code scanning, JSON for machines, all from one binary. Or use the checksum-verified <code>reglint-action</code> and pin it in one step.</p>
+      <a href="/ci/">See CI recipes</a>
     </div>
   </section>
 
