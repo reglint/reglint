@@ -25,10 +25,11 @@ func TestCollectFilesFiltersByIncludeExclude(t *testing.T) {
 	writeFile(t, filepath.Join(root, "docs", "notes.md"))
 	writeFile(t, filepath.Join(root, "README.md"))
 
-	files, skipped, _, err := collectFiles(
+	files, skipped, _, err := collectFilesWithCandidates(
 		[]string{root},
 		[]string{"src/**", "docs/**"},
 		[]string{"**/vendor/**"},
+		nil,
 		nil,
 		1024,
 	)
@@ -92,7 +93,7 @@ func TestCollectFilesSkipsLargeFiles(t *testing.T) {
 	writeFileWithContent(t, filepath.Join(root, "src", "small.txt"), "data")
 	writeFileWithContent(t, filepath.Join(root, "src", "large.txt"), "0123456789")
 
-	files, skipped, _, err := collectFiles([]string{root}, []string{"src/**"}, nil, nil, 4)
+	files, skipped, _, err := collectFilesWithCandidates([]string{root}, []string{"src/**"}, nil, nil, nil, 4)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -113,7 +114,7 @@ func TestCollectFilesSkipsBinaryFiles(t *testing.T) {
 	writeFileWithContent(t, filepath.Join(root, "src", "text.txt"), "hello")
 	writeFileBytes(t, filepath.Join(root, "src", "binary.bin"), []byte{0x00, 0x01, 0x02})
 
-	files, skipped, _, err := collectFiles([]string{root}, []string{"src/**"}, nil, nil, 1024)
+	files, skipped, _, err := collectFilesWithCandidates([]string{root}, []string{"src/**"}, nil, nil, nil, 1024)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -616,9 +617,10 @@ func TestCollectEntriesKeepsRootOrderForSameRelPath(t *testing.T) {
 	writeFileWithContent(t, filepath.Join(rootA, "same.txt"), "alpha")
 	writeFileWithContent(t, filepath.Join(rootB, "same.txt"), "beta")
 
-	entries, skipped, _, err := collectEntries(
+	entries, skipped, _, err := collectEntriesWithCandidates(
 		[]string{rootB, rootA},
 		[]string{"**/*"},
+		nil,
 		nil,
 		nil,
 		1024,
@@ -643,7 +645,7 @@ func TestCollectEntriesErrorsOnInvalidInclude(t *testing.T) {
 	root := t.TempDir()
 	writeFileWithContent(t, filepath.Join(root, "sample.txt"), "data")
 
-	_, _, warnings, err := collectEntries([]string{root}, []string{"["}, nil, nil, 1024)
+	_, _, warnings, err := collectEntriesWithCandidates([]string{root}, []string{"["}, nil, nil, nil, 1024)
 	_ = warnings
 	if err == nil {
 		t.Fatal("expected error for invalid include pattern")
@@ -655,7 +657,7 @@ func TestCollectFileEntryReturnsDirMetadata(t *testing.T) {
 
 	root := t.TempDir()
 
-	entries, skipped, isFile, err := collectFileEntry(root, []string{"**/*"}, nil, nil, 1024)
+	entries, skipped, isFile, err := collectFileEntryWithCandidates(root, []string{"**/*"}, nil, nil, nil, 1024)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -677,7 +679,7 @@ func TestCollectFileEntrySkipsNonMatchingInclude(t *testing.T) {
 	path := filepath.Join(root, "sample.txt")
 	writeFileWithContent(t, path, "content")
 
-	entries, skipped, isFile, err := collectFileEntry(path, []string{"src/**"}, nil, nil, 1024)
+	entries, skipped, isFile, err := collectFileEntryWithCandidates(path, []string{"src/**"}, nil, nil, nil, 1024)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -799,7 +801,7 @@ func TestCollectFileEntryUsesWorkingDirBase(t *testing.T) {
 	t.Chdir(t.TempDir())
 	writeFileWithContent(t, filepath.Join("sub", "c.php"), "zzz")
 
-	entries, skipped, isFile, err := collectFileEntry("sub/c.php", []string{"**/*.php"}, nil, nil, 1024)
+	entries, skipped, isFile, err := collectFileEntryWithCandidates("sub/c.php", []string{"**/*.php"}, nil, nil, nil, 1024)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -821,7 +823,14 @@ func TestCollectFileEntryAppliesExcludeWithWorkingDirBase(t *testing.T) {
 	t.Chdir(t.TempDir())
 	writeFileWithContent(t, filepath.Join("sub", "c.php"), "zzz")
 
-	entries, skipped, isFile, err := collectFileEntry("sub/c.php", []string{"**/*.php"}, []string{"sub/**"}, nil, 1024)
+	entries, skipped, isFile, err := collectFileEntryWithCandidates(
+		"sub/c.php",
+		[]string{"**/*.php"},
+		[]string{"sub/**"},
+		nil,
+		nil,
+		1024,
+	)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -841,7 +850,14 @@ func TestCollectFileEntryFallsBackToBaseNameOutsideCwd(t *testing.T) {
 	writeFileWithContent(t, filepath.Join(outside, "solo.php"), "zzz")
 	t.Chdir(t.TempDir())
 
-	entries, _, isFile, err := collectFileEntry(filepath.Join(outside, "solo.php"), []string{"**/*.php"}, nil, nil, 1024)
+	entries, _, isFile, err := collectFileEntryWithCandidates(
+		filepath.Join(outside, "solo.php"),
+		[]string{"**/*.php"},
+		nil,
+		nil,
+		nil,
+		1024,
+	)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}

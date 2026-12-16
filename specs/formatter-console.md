@@ -128,7 +128,7 @@ Notes:
 ## APIs
 
 - Internal writer interface only. No network APIs.
-- Suggested signature: `WriteConsole(result ScanResult, out io.Writer) error`.
+- Suggested signature: `WriteConsoleWithSettings(result ScanResult, settings ConsoleColorSettings, out io.Writer) error`.
 
 ## Client SDK Design
 

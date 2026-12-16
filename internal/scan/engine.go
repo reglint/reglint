@@ -31,16 +31,6 @@ const (
 	windowsAbsolutePathMinLength = 3
 )
 
-func collectFiles(
-	roots []string,
-	include []string,
-	exclude []string,
-	matcher []ignore.IgnoreRule,
-	maxFileSizeBytes int64,
-) ([]string, int, []string, error) {
-	return collectFilesWithCandidates(roots, include, exclude, matcher, nil, maxFileSizeBytes)
-}
-
 func collectFilesWithCandidates(
 	roots []string,
 	include []string,
@@ -655,16 +645,6 @@ func minInt(a, b int) int {
 	return b
 }
 
-func collectEntries(
-	roots []string,
-	include []string,
-	exclude []string,
-	matcherByRoot map[string][]ignore.IgnoreRule,
-	maxFileSizeBytes int64,
-) ([]fileEntry, int, []string, error) {
-	return collectEntriesWithCandidates(roots, include, exclude, matcherByRoot, nil, maxFileSizeBytes)
-}
-
 func collectEntriesWithCandidates(
 	roots []string,
 	include []string,
@@ -724,16 +704,6 @@ func collectEntriesWithCandidates(
 	})
 
 	return entries, skipped, warnings, nil
-}
-
-func collectFileEntry(
-	root string,
-	include []string,
-	exclude []string,
-	matcher []ignore.IgnoreRule,
-	maxFileSizeBytes int64,
-) ([]fileEntry, int, bool, error) {
-	return collectFileEntryWithCandidates(root, include, exclude, matcher, nil, maxFileSizeBytes)
 }
 
 // explicitFileBase normalizes explicit file arguments to cwd-relative paths so

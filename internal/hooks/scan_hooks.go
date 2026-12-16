@@ -56,11 +56,6 @@ func NewRegistry(providers ...Provider) Registry {
 	return Registry{providers: filtered}
 }
 
-// Enabled reports whether any hook provider is registered.
-func (registry Registry) Enabled() bool {
-	return len(registry.providers) > 0
-}
-
 // OnCapabilitiesCheck runs capability checks in provider order.
 func (registry Registry) OnCapabilitiesCheck(ctx RunContext) error {
 	for _, provider := range registry.providers {

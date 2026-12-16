@@ -17,7 +17,7 @@ func TestGoldenConsoleOutput(t *testing.T) {
 	result := goldenSampleResult()
 
 	var buffer bytes.Buffer
-	if err := WriteConsole(result, &buffer); err != nil {
+	if err := renderPlainConsole(result, &buffer); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
